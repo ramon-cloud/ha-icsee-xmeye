@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "iCSee/XMEye-Kamera hinzufügen",
+        "description": "Gefundene Kameras im Netz: {found}. Wähle eine aus oder gib die IP-Adresse ein. Die Zugangsdaten sind die der Kamera (XMEye/iCSee).\n\nIntegration iCSee/XMEye – erstellt von Ramon Pfeiffer.",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "DVRIP-Port",
+          "username": "Benutzer",
+          "password": "Passwort",
+          "name": "Name (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Kamera-Verbindung ändern",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "DVRIP-Port",
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Anmeldung erneuern",
+        "description": "Die Anmeldung an {name} ist fehlgeschlagen. Bitte Zugangsdaten neu eingeben.",
+        "data": {
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kamera nicht erreichbar (IP/Port prüfen).",
+      "invalid_auth": "Benutzer oder Passwort falsch."
+    },
+    "abort": {
+      "already_configured": "Diese Kamera ist bereits eingerichtet.",
+      "reconfigure_successful": "Verbindung aktualisiert.",
+      "reauth_successful": "Anmeldung aktualisiert.",
+      "wrong_camera": "Unter dieser Adresse antwortet eine andere Kamera."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kamera-Optionen",
+        "data": {
+          "stream": "Livestream",
+          "scan_interval": "Abfrageintervall"
+        }
+      }
+    }
+  },
+  "selector": {
+    "stream": {
+      "options": {
+        "main": "Hauptstream (volle Auflösung)",
+        "sub": "Substream (geringe Auflösung, schonend)",
+        "none": "Kein Livestream (nur Standbilder)"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "motion": {
+        "name": "Bewegungserkennung"
+      },
+      "human": {
+        "name": "Personenerkennung"
+      },
+      "mirror": {
+        "name": "Bild spiegeln"
+      },
+      "flip": {
+        "name": "Bild drehen"
+      },
+      "blc": {
+        "name": "Gegenlichtausgleich"
+      },
+      "flicker": {
+        "name": "Flimmerschutz"
+      },
+      "show_title": {
+        "name": "Titel einblenden"
+      },
+      "show_time": {
+        "name": "Uhrzeit einblenden"
+      },
+      "ntp": {
+        "name": "Zeit per NTP"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Helligkeit"
+      },
+      "contrast": {
+        "name": "Kontrast"
+      },
+      "saturation": {
+        "name": "Sättigung"
+      },
+      "hue": {
+        "name": "Farbton"
+      },
+      "motion_level": {
+        "name": "Empfindlichkeit Bewegung"
+      },
+      "light_brightness": {
+        "name": "Weißlicht Helligkeit"
+      },
+      "light_duration": {
+        "name": "Weißlicht Leuchtdauer"
+      }
+    },
+    "select": {
+      "daynight": {
+        "name": "Tag/Nacht",
+        "state": {
+          "auto": "Automatisch",
+          "color": "Immer Farbe",
+          "bw": "Immer Schwarzweiß",
+          "auto2": "Automatisch (Variante 2)"
+        }
+      },
+      "light_mode": {
+        "name": "Weißlicht",
+        "state": {
+          "close": "Aus",
+          "auto": "Automatisch (bei Dunkelheit)",
+          "intelligent": "Bei Bewegung",
+          "timing": "Nach Zeitplan",
+          "keep_open": "Immer an"
+        }
+      }
+    },
+    "button": {
+      "sync_time": {
+        "name": "Uhrzeit synchronisieren"
+      },
+      "ptz_up": {
+        "name": "Schwenken hoch"
+      },
+      "ptz_down": {
+        "name": "Schwenken runter"
+      },
+      "ptz_left": {
+        "name": "Schwenken links"
+      },
+      "ptz_right": {
+        "name": "Schwenken rechts"
+      }
+    },
+    "sensor": {
+      "uptime": {
+        "name": "Laufzeit"
+      },
+      "connected_ip": {
+        "name": "Verbunden über"
+      },
+      "lan_ip": {
+        "name": "LAN-IP"
+      },
+      "wifi_ip": {
+        "name": "WLAN-IP"
+      },
+      "wifi_ssid": {
+        "name": "WLAN-Netz"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  },
+  "services": {
+    "ptz": {
+      "name": "PTZ bewegen",
+      "description": "Bewegt die Kamera für eine bestimmte Dauer in eine Richtung bzw. zoomt.",
+      "fields": {
+        "command": {
+          "name": "Befehl",
+          "description": "Richtung oder Zoom."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Bewegungsdauer in Sekunden."
+        },
+        "speed": {
+          "name": "Geschwindigkeit",
+          "description": "1 (langsam) bis 8 (schnell)."
+        }
+      }
+    },
+    "goto_preset": {
+      "name": "Position anfahren",
+      "description": "Fährt eine gespeicherte PTZ-Position an.",
+      "fields": {
+        "preset": {
+          "name": "Position",
+          "description": "Nummer der Position (1–255)."
+        }
+      }
+    },
+    "set_preset": {
+      "name": "Position speichern",
+      "description": "Speichert die aktuelle Ausrichtung als PTZ-Position.",
+      "fields": {
+        "preset": {
+          "name": "Position",
+          "description": "Nummer der Position (1–255)."
+        }
+      }
+    }
+  }
+}
