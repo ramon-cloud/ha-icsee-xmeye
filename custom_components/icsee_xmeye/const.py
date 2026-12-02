@@ -38,6 +38,6 @@ LIGHT_MODES = {
 # Gitea-Repo für Updates (Update-Entität)
 REPO_OWNER = "ramon"
 REPO_NAME = "ha-icsee-xmeye"
-REPO_BASE = "http://192.168.10.36:3000"
+REPO_BASE = "https://git.ramon-pfeiffer.de"
 REPO_URL = f"{REPO_BASE}/{REPO_OWNER}/{REPO_NAME}"
 REPO_API = f"{REPO_BASE}/api/v1/repos/{REPO_OWNER}/{REPO_NAME}"

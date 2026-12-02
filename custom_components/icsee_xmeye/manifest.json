@@ -4,10 +4,10 @@
   "codeowners": ["@ramon"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "http://192.168.10.36:3000/ramon/ha-icsee-xmeye",
+  "documentation": "https://git.ramon-pfeiffer.de/ramon/ha-icsee-xmeye",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "http://192.168.10.36:3000/ramon/ha-icsee-xmeye/issues",
+  "issue_tracker": "https://git.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/issues",
   "requirements": [],
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
