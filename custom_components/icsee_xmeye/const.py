@@ -5,6 +5,7 @@ DOMAIN = "icsee_xmeye"
 CONF_HOSTS = "hosts"
 CONF_STREAM = "stream"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_GITEA_TOKEN = "gitea_token"
 
 DEFAULT_PORT = 34567
 DEFAULT_USER = "admin"
@@ -33,3 +34,10 @@ LIGHT_MODES = {
     "timing": "Timing",
     "keep_open": "KeepOpen",
 }
+
+# Gitea-Repo für Updates (Update-Entität)
+REPO_OWNER = "ramon"
+REPO_NAME = "ha-icsee-xmeye"
+REPO_BASE = "http://192.168.10.36:3000"
+REPO_URL = f"{REPO_BASE}/{REPO_OWNER}/{REPO_NAME}"
+REPO_API = f"{REPO_BASE}/api/v1/repos/{REPO_OWNER}/{REPO_NAME}"
