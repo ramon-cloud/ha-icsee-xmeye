@@ -2,6 +2,8 @@
 
 Erstellt von **Ramon Pfeiffer**.
 
+[![Integration in Home Assistant einrichten](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=icsee_xmeye)
+
 Eigene Home-Assistant-Integration für Kameras mit Xiongmai-Chipsatz, die über die Apps **iCSee** oder **XMEye** eingerichtet werden. Sie spricht direkt per DVRIP (Port 34567) mit der Kamera, ohne Cloud, Frigate oder Zusatzpakete. Es wird nur die Python-Standardbibliothek verwendet.
 
 Getestet mit den Modellen X6C-WEQ, X6S-WEQ-H und X6E-WEQ.
