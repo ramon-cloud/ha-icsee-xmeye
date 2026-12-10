@@ -44,18 +44,16 @@ Viele dieser Kameras haben einen LAN- und einen WLAN-Anschluss mit eigener IP. D
 
 ## Installation
 
-[![Neueste Version](https://img.shields.io/badge/Download-neueste%20Version-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://git.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/releases/latest)
+[![Neueste Version](https://img.shields.io/badge/Download-neueste%20Version-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases)
 
-HACS unterstützt nur öffentliche GitHub-Repositories. Deshalb bringt die Integration ihre eigene Update-Funktion mit: Installiert wird einmalig von Hand, alle späteren Versionen kommen über **Einstellungen → Updates** in Home Assistant.
+**Warum nicht über das Marketplace (früher HACS)?** Das Marketplace nimmt ausschließlich GitHub-Repositories an. Ein Eintrag mit `https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye` wird mit „Could not read a GitHub repository“ abgelehnt. Deshalb bringt die Integration ihre eigene Update-Funktion mit: einmalig von Hand installieren, danach kommen alle Versionen über **Einstellungen → Updates** – mit demselben Komfort wie im Marketplace.
 
 ### Erstinstallation
 
-Das Repo ist privat. Dafür in Gitea unter **Einstellungen → Anwendungen** ein Zugriffstoken mit Leserecht für Repositories (`read:repository`) erzeugen. Dasselbe Token wird später für die Updates verwendet.
-
-Dann im **Terminal** von Home Assistant (App „Terminal & SSH“) diesen Befehl ausführen und `DEIN_TOKEN` ersetzen:
+Das Repo ist öffentlich, ein Token ist nicht nötig. Im **Terminal** von Home Assistant (App „Terminal & SSH“):
 
 ```sh
-mkdir -p /config/custom_components && curl -sfL -H "Authorization: token DEIN_TOKEN" https://git.ramon-pfeiffer.de/api/v1/repos/ramon/ha-icsee-xmeye/archive/main.tar.gz | tar xz --strip-components=2 -C /config/custom_components ha-icsee-xmeye/custom_components/icsee_xmeye
+mkdir -p /config/custom_components && curl -sfL https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/archive/main/ha-icsee-xmeye-main.tar.gz | tar xz --strip-components=2 -C /config/custom_components
 ```
 
 Alternativ das Archiv über den Button oben herunterladen und den Ordner `custom_components/icsee_xmeye` nach `/config/custom_components/` kopieren.
@@ -70,13 +68,15 @@ Unter **Konfigurieren** lassen sich Livestream (Haupt-, Substream oder keiner) u
 
 ### Updates
 
-Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye** mit der Entität `update.icsee_xmeye_integration`. Bei einer beliebigen Kamera unter **Konfigurieren** das Gitea-Token eintragen (ein Eintrag genügt). Ist das Repo öffentlich, kann das Feld leer bleiben. Die Entität prüft alle 6 Stunden die [Releases](https://git.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/releases) in diesem Repo. Eine neue Version erscheint unter **Einstellungen → Updates** und lässt sich dort per Klick installieren, mit Versionshinweisen. Danach Home Assistant neu starten.
+Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye** mit der Entität `update.icsee_xmeye_integration`. Sie prüft alle 6 Stunden die [Releases](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases) in diesem Repo. Eine neue Version erscheint unter **Einstellungen → Updates** und wird dort per Klick installiert, mit Versionshinweisen; danach Home Assistant neu starten.
+
+Ein Token ist nur nötig, wenn das Repo auf privat gestellt wird: dann bei einer beliebigen Kamera unter **Konfigurieren** ein GitLab-Zugriffstoken mit dem Recht `read_api` eintragen (ein Eintrag gilt für alle Kameras). Die externe Adresse `https://gitlab.ramon-pfeiffer.de` muss dafür gültiges TLS haben.
 
 ### Neue Version veröffentlichen
 
 1. Version in `custom_components/icsee_xmeye/manifest.json` erhöhen.
 2. Committen und pushen.
-3. In Gitea unter **Releases → Neues Release** ein Release mit Tag `v<Version>` (z. B. `v1.2.0`) anlegen und die Änderungen als Beschreibung eintragen.
+3. In GitLab unter **Deploy → Releases → Neues Release** den Tag `v<Version>` (z. B. `v1.2.0`) anlegen und die Änderungen als Beschreibung eintragen.
 
 ## Aufbau
 
@@ -87,5 +87,5 @@ Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye
 | `sections.py` | Kamera-Einstellungen lesen und schreiben |
 | `coordinator.py` | Abfrage, Ausweichen zwischen Adressen, Befehle |
 | `config_flow.py` | Einrichtung, Neu konfigurieren, erneute Anmeldung, Optionen |
-| `update.py` | Update-Entität: neue Releases aus Gitea installieren |
+| `update.py` | Update-Entität: neue Releases aus GitLab installieren |
 | `camera.py`, `switch.py`, `number.py`, `select.py`, `button.py`, `sensor.py` | Entitäten |

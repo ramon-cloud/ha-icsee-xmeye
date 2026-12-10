@@ -1,4 +1,4 @@
-"""Update-Entität: neue Versionen der Integration aus Gitea installieren.
+"""Update-Entität: neue Versionen der Integration aus GitLab installieren.
 
 Erstellt von Ramon Pfeiffer.
 """
@@ -23,7 +23,16 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.loader import async_get_integration
 
 from . import KameraConfigEntry
-from .const import CONF_GITEA_TOKEN, DOMAIN, REPO_API, REPO_NAME, REPO_OWNER, REPO_URL
+from .const import (
+    CONF_GITEA_TOKEN,
+    CONF_GITLAB_TOKEN,
+    DOMAIN,
+    REPO_API,
+    REPO_NAME,
+    REPO_OWNER,
+    REPO_RELEASES,
+    REPO_URL,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,7 +53,7 @@ async def async_setup_entry(
 
 
 def _install_archive(data: bytes, target: str) -> None:
-    """Gitea-Archiv entpacken und custom_components/icsee_xmeye austauschen."""
+    """Quellarchiv entpacken und custom_components/icsee_xmeye austauschen."""
     marker = f"/custom_components/{DOMAIN}/"
     # Arbeitsordner außerhalb von custom_components, damit HA dort nichts Fremdes findet
     with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.dirname(target))) as tmp:
@@ -71,12 +80,12 @@ def _install_archive(data: bytes, target: str) -> None:
 
 
 class IntegrationUpdate(UpdateEntity):
-    """Zeigt neue Releases im Gitea-Repo und installiert sie."""
+    """Zeigt neue Releases im GitLab-Repo und installiert sie."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "integration"
     _attr_title = "iCSee/XMEye"
-    _attr_release_url = f"{REPO_URL}/releases"
+    _attr_release_url = REPO_RELEASES
     _attr_supported_features = UpdateEntityFeature.INSTALL | UpdateEntityFeature.RELEASE_NOTES
     _attr_unique_id = f"{DOMAIN}_integration_update"
 
@@ -99,45 +108,62 @@ class IntegrationUpdate(UpdateEntity):
         )
 
     def _headers(self) -> dict[str, str]:
-        """Gitea-Token aus den Optionen (beliebiger Eintrag), nötig bei privatem Repo."""
+        """GitLab-Token aus den Optionen, nur nötig bei privatem Repo.
+
+        Der alte Options-Schlüssel aus Gitea-Zeiten wird weiterhin gelesen.
+        """
         for entry in self.hass.config_entries.async_entries(DOMAIN):
-            if token := entry.options.get(CONF_GITEA_TOKEN):
-                return {"Authorization": f"token {token}"}
+            token = entry.options.get(CONF_GITLAB_TOKEN) or entry.options.get(CONF_GITEA_TOKEN)
+            if token:
+                return {"PRIVATE-TOKEN": token}
         return {}
 
     async def async_update(self) -> None:
         session = async_get_clientsession(self.hass)
         headers = self._headers()
         try:
-            async with session.get(f"{REPO_API}/releases/latest", headers=headers, timeout=15) as resp:
-                if resp.status in (401, 403, 404) and not headers:
-                    self._hint = "Kein Zugriff auf das Gitea-Repo: Token in den Optionen eintragen"
+            async with session.get(
+                f"{REPO_API}/releases", headers=headers, params={"per_page": 20}, timeout=15
+            ) as resp:
+                if resp.status in (401, 403):
+                    self._hint = (
+                        "Kein Zugriff auf das GitLab-Repo: Token in den Optionen eintragen"
+                    )
                     return
                 if resp.status == 404:
-                    self._hint = "Noch kein Release in Gitea"
+                    self._hint = "Noch kein Release in GitLab"
                     return
                 resp.raise_for_status()
-                rel: dict[str, Any] = await resp.json()
-        except Exception as err:  # noqa: BLE001 – Gitea kurz nicht erreichbar
+                releases: list[dict[str, Any]] = await resp.json(content_type=None)
+        except Exception as err:  # noqa: BLE001 – GitLab gerade nicht erreichbar
             _LOGGER.debug("Update-Prüfung fehlgeschlagen: %s", err)
             return
-        self._tag = rel.get("tag_name")
+        release = next(
+            (r for r in releases if not r.get("upcoming_release") and r.get("tag_name")),
+            None,
+        )
+        if release is None:
+            self._hint = "Noch kein Release in GitLab"
+            return
+        self._tag = release.get("tag_name")
         if self._tag:
             self._attr_latest_version = self._tag.lstrip("vV")
-        self._notes = rel.get("body") or None
+        self._notes = release.get("description") or None
         self._hint = None
-        self._attr_release_summary = (rel.get("name") or self._tag or "")[:255] or None
+        self._attr_release_summary = (release.get("name") or self._tag or "")[:255] or None
 
     async def async_release_notes(self) -> str | None:
         return self._notes
 
     async def async_install(self, version: str | None, backup: bool, **kwargs: Any) -> None:
         if not self._tag:
-            raise HomeAssistantError("Kein Release in Gitea gefunden")
+            raise HomeAssistantError("Kein Release in GitLab gefunden")
         session = async_get_clientsession(self.hass)
-        url = f"{REPO_API}/archive/{self._tag}.tar.gz"
+        url = f"{REPO_API}/repository/archive.tar.gz"
         try:
-            async with session.get(url, headers=self._headers(), timeout=60) as resp:
+            async with session.get(
+                url, headers=self._headers(), params={"sha": self._tag}, timeout=60
+            ) as resp:
                 resp.raise_for_status()
                 data = await resp.read()
         except Exception as err:  # noqa: BLE001
@@ -157,5 +183,8 @@ class IntegrationUpdate(UpdateEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"neustart_noetig": self._restart_pending, "quelle": f"{REPO_OWNER}/{REPO_NAME}",
-                "hinweis": self._hint}
+        return {
+            "neustart_noetig": self._restart_pending,
+            "quelle": f"{REPO_OWNER}/{REPO_NAME}",
+            "hinweis": self._hint,
+        }

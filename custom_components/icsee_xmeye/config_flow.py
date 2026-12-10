@@ -25,6 +25,7 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_GITEA_TOKEN,
+    CONF_GITLAB_TOKEN,
     CONF_HOSTS,
     CONF_SCAN_INTERVAL,
     CONF_STREAM,
@@ -219,7 +220,8 @@ class KameraOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             user_input[CONF_SCAN_INTERVAL] = int(user_input[CONF_SCAN_INTERVAL])
-            user_input[CONF_GITEA_TOKEN] = (user_input.get(CONF_GITEA_TOKEN) or "").strip()
+            user_input[CONF_GITLAB_TOKEN] = (user_input.get(CONF_GITLAB_TOKEN) or "").strip()
+            user_input.pop(CONF_GITEA_TOKEN, None)
             return self.async_create_entry(data=user_input)
         opts = self.config_entry.options
         schema = vol.Schema(
@@ -233,8 +235,10 @@ class KameraOptionsFlow(OptionsFlow):
                     NumberSelectorConfig(min=10, max=600, step=5, unit_of_measurement="s",
                                          mode=NumberSelectorMode.BOX)
                 ),
-                vol.Optional(CONF_GITEA_TOKEN,
-                             description={"suggested_value": opts.get(CONF_GITEA_TOKEN, "")}): PASSWORD_SELECTOR,
+                vol.Optional(CONF_GITLAB_TOKEN,
+                             description={"suggested_value":
+                                          opts.get(CONF_GITLAB_TOKEN) or opts.get(CONF_GITEA_TOKEN, "")}
+                             ): PASSWORD_SELECTOR,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

@@ -1,10 +1,13 @@
 """Konstanten für die Integration iCSee/XMEye – erstellt von Ramon Pfeiffer."""
+from urllib.parse import quote
 
 DOMAIN = "icsee_xmeye"
 
 CONF_HOSTS = "hosts"
 CONF_STREAM = "stream"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_GITLAB_TOKEN = "gitlab_token"
+# Ältere Einträge können noch den alten Schlüssel enthalten
 CONF_GITEA_TOKEN = "gitea_token"
 
 DEFAULT_PORT = 34567
@@ -35,9 +38,11 @@ LIGHT_MODES = {
     "keep_open": "KeepOpen",
 }
 
-# Gitea-Repo für Updates (Update-Entität)
+# GitLab-Repo (öffentlich) für die Update-Entität
 REPO_OWNER = "ramon"
 REPO_NAME = "ha-icsee-xmeye"
-REPO_BASE = "https://git.ramon-pfeiffer.de"
+REPO_BASE = "https://gitlab.ramon-pfeiffer.de"
 REPO_URL = f"{REPO_BASE}/{REPO_OWNER}/{REPO_NAME}"
-REPO_API = f"{REPO_BASE}/api/v1/repos/{REPO_OWNER}/{REPO_NAME}"
+REPO_PROJECT = quote(f"{REPO_OWNER}/{REPO_NAME}", safe="")
+REPO_API = f"{REPO_BASE}/api/v4/projects/{REPO_PROJECT}"
+REPO_RELEASES = f"{REPO_URL}/-/releases"

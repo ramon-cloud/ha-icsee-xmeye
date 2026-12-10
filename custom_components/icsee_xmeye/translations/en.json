@@ -48,10 +48,10 @@
         "data": {
           "stream": "Livestream",
           "scan_interval": "Abfrageintervall",
-          "gitea_token": "Gitea-Token für Updates (optional)"
+          "gitlab_token": "GitLab token for updates (optional)"
         },
         "data_description": {
-          "gitea_token": "Nur nötig, solange das Repo in Gitea privat ist. In Gitea unter Einstellungen → Anwendungen ein Token mit Leserecht für Repositories erzeugen. Ein Eintrag genügt für alle Kameras."
+          "gitlab_token": "Only needed while the GitLab repository is private. Create an access token with the read_api scope in GitLab under Settings → Access tokens. One entry is enough for all cameras."
         }
       }
     }
