@@ -68,7 +68,7 @@ Unter **Konfigurieren** lassen sich Livestream (Haupt-, Substream oder keiner) u
 
 ### Updates
 
-Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye** mit der Entität `update.icsee_xmeye_integration`. Sie prüft alle 6 Stunden die [Releases](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases) in diesem Repo. Eine neue Version erscheint unter **Einstellungen → Updates** und wird dort per Klick installiert, mit Versionshinweisen; danach Home Assistant neu starten.
+Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye** mit der Update-Entität **„iCSee/XMEye Integration“** (die Entitäts-ID hängt am Namen des ersten Kameraeintrags, deshalb hier keine feste ID). Sie prüft alle 6 Stunden die [Releases](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases) in diesem Repo. Eine neue Version erscheint unter **Einstellungen → Updates** und wird dort per Klick installiert, mit Versionshinweisen; danach Home Assistant neu starten.
 
 Ein Token ist nur nötig, wenn das Repo auf privat gestellt wird: dann bei einer beliebigen Kamera unter **Konfigurieren** ein GitLab-Zugriffstoken mit dem Recht `read_api` eintragen (ein Eintrag gilt für alle Kameras). Die externe Adresse `https://gitlab.ramon-pfeiffer.de` muss dafür gültiges TLS haben.
 
