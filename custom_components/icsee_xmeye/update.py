@@ -120,23 +120,32 @@ class IntegrationUpdate(UpdateEntity):
 
     async def async_update(self) -> None:
         session = async_get_clientsession(self.hass)
-        headers = self._headers()
-        try:
-            async with session.get(
-                f"{REPO_API}/releases", headers=headers, params={"per_page": 20}, timeout=15
-            ) as resp:
-                if resp.status in (401, 403):
-                    self._hint = (
-                        "Kein Zugriff auf das GitLab-Repo: Token in den Optionen eintragen"
-                    )
-                    return
-                if resp.status == 404:
-                    self._hint = "Noch kein Release in GitLab"
-                    return
-                resp.raise_for_status()
-                releases: list[dict[str, Any]] = await resp.json(content_type=None)
-        except Exception as err:  # noqa: BLE001 – GitLab gerade nicht erreichbar
-            _LOGGER.debug("Update-Prüfung fehlgeschlagen: %s", err)
+        token_headers = self._headers()
+        # Ein abgelaufenes Token darf ein öffentliches Repo nicht blockieren:
+        # bei 401/403 einmal ohne Token erneut versuchen.
+        attempts = [token_headers, {}] if token_headers else [{}]
+        releases: list[dict[str, Any]] | None = None
+        for headers in attempts:
+            try:
+                async with session.get(
+                    f"{REPO_API}/releases",
+                    headers=headers,
+                    params={"per_page": 20},
+                    timeout=15,
+                ) as resp:
+                    if resp.status in (401, 403):
+                        continue
+                    if resp.status == 404:
+                        self._hint = "Noch kein Release in GitLab"
+                        return
+                    resp.raise_for_status()
+                    releases = await resp.json(content_type=None)
+                    break
+            except Exception as err:  # noqa: BLE001 – GitLab gerade nicht erreichbar
+                _LOGGER.debug("Update-Prüfung fehlgeschlagen: %s", err)
+                return
+        if releases is None:
+            self._hint = "Kein Zugriff auf das GitLab-Repo: Token in den Optionen eintragen"
             return
         release = next(
             (r for r in releases if not r.get("upcoming_release") and r.get("tag_name")),
@@ -160,14 +169,25 @@ class IntegrationUpdate(UpdateEntity):
             raise HomeAssistantError("Kein Release in GitLab gefunden")
         session = async_get_clientsession(self.hass)
         url = f"{REPO_API}/repository/archive.tar.gz"
-        try:
-            async with session.get(
-                url, headers=self._headers(), params={"sha": self._tag}, timeout=60
-            ) as resp:
-                resp.raise_for_status()
-                data = await resp.read()
-        except Exception as err:  # noqa: BLE001
-            raise HomeAssistantError(f"Download von {url} fehlgeschlagen: {err}") from err
+        token_headers = self._headers()
+        attempts = [token_headers, {}] if token_headers else [{}]
+        data: bytes | None = None
+        for headers in attempts:
+            try:
+                async with session.get(
+                    url, headers=headers, params={"sha": self._tag}, timeout=60
+                ) as resp:
+                    if resp.status in (401, 403):
+                        continue
+                    resp.raise_for_status()
+                    data = await resp.read()
+                    break
+            except Exception as err:  # noqa: BLE001
+                raise HomeAssistantError(f"Download von {url} fehlgeschlagen: {err}") from err
+        if data is None:
+            raise HomeAssistantError(
+                f"Download von {url} verweigert – Token in den Optionen prüfen"
+            )
         target = self.hass.config.path("custom_components", DOMAIN)
         await self.hass.async_add_executor_job(_install_archive, data, target)
         self._attr_installed_version = self._attr_latest_version
