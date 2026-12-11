@@ -89,3 +89,4 @@ starten. Eine eigene Update-Entität gibt es seit 1.2.3 nicht mehr.
 | `coordinator.py` | Abfrage, Ausweichen zwischen Adressen, Befehle |
 | `config_flow.py` | Einrichtung, Neu konfigurieren, erneute Anmeldung, Optionen |
 | `camera.py`, `switch.py`, `number.py`, `select.py`, `button.py`, `sensor.py` | Entitäten |
+| `brand/icon.png`, `brand/icon@2x.png` | Markenbild (512/1024 px, blaue Schild-Kachel mit Objektiv) für Geräte-, Entitäts- und Integrationslisten |
