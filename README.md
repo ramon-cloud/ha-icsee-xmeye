@@ -46,7 +46,7 @@ Viele dieser Kameras haben einen LAN- und einen WLAN-Anschluss mit eigener IP. D
 
 [![Neueste Version](https://img.shields.io/badge/Download-neueste%20Version-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases)
 
-**Warum nicht über das Marketplace (früher HACS)?** Das Marketplace nimmt ausschließlich GitHub-Repositories an. Ein Eintrag mit `https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye` wird mit „Could not read a GitHub repository“ abgelehnt. Deshalb bringt die Integration ihre eigene Update-Funktion mit: einmalig von Hand installieren, danach kommen alle Versionen über **Einstellungen → Updates** – mit demselben Komfort wie im Marketplace.
+**Installation über den Marketplace (früher HACS).** Quelle ist GitLab, veröffentlicht wird auf GitHub (`github.com/ramon-cloud/ha-icsee-xmeye`); GitLab spiegelt jeden Push und jeden Tag dorthin. Im Marketplace unter **Benutzerdefinierte Repositories** `https://github.com/ramon-cloud/ha-icsee-xmeye` als Kategorie **Integration** eintragen, dann installieren und aktualisieren. Die Integration bringt seit 1.2.3 **keine eigene Update-Entität** mehr mit – Updates laufen ausschließlich über den Marketplace.
 
 ### Erstinstallation
 
@@ -68,15 +68,16 @@ Unter **Konfigurieren** lassen sich Livestream (Haupt-, Substream oder keiner) u
 
 ### Updates
 
-Sobald mindestens eine Kamera eingerichtet ist, gibt es das Gerät **iCSee/XMEye** mit der Update-Entität **„iCSee/XMEye Integration“** (die Entitäts-ID hängt am Namen des ersten Kameraeintrags, deshalb hier keine feste ID). Sie prüft alle 6 Stunden die [Releases](https://gitlab.ramon-pfeiffer.de/ramon/ha-icsee-xmeye/-/releases) in diesem Repo. Eine neue Version erscheint unter **Einstellungen → Updates** und wird dort per Klick installiert, mit Versionshinweisen; danach Home Assistant neu starten.
-
-Ein Token ist nur nötig, wenn das Repo auf privat gestellt wird: dann bei einer beliebigen Kamera unter **Konfigurieren** ein GitLab-Zugriffstoken mit dem Recht `read_api` eintragen (ein Eintrag gilt für alle Kameras). Die externe Adresse `https://gitlab.ramon-pfeiffer.de` muss dafür gültiges TLS haben.
+Updates kommen ausschließlich über den Marketplace: Neue Versionen erscheinen
+dort als Update und werden per Klick installiert, danach Home Assistant neu
+starten. Eine eigene Update-Entität gibt es seit 1.2.3 nicht mehr.
 
 ### Neue Version veröffentlichen
 
 1. Version in `custom_components/icsee_xmeye/manifest.json` erhöhen.
-2. Committen und pushen.
-3. In GitLab unter **Deploy → Releases → Neues Release** den Tag `v<Version>` (z. B. `v1.2.0`) anlegen und die Änderungen als Beschreibung eintragen.
+2. Committen, Tag `v<Version>` setzen und beides nach GitLab pushen.
+3. Der Push-Mirror überträgt den Tag nach GitHub, der Workflow legt dort das
+   Release an – der Marketplace bietet es kurz danach als Update an.
 
 ## Aufbau
 
@@ -87,5 +88,4 @@ Ein Token ist nur nötig, wenn das Repo auf privat gestellt wird: dann bei einer
 | `sections.py` | Kamera-Einstellungen lesen und schreiben |
 | `coordinator.py` | Abfrage, Ausweichen zwischen Adressen, Befehle |
 | `config_flow.py` | Einrichtung, Neu konfigurieren, erneute Anmeldung, Optionen |
-| `update.py` | Update-Entität: neue Releases aus GitLab installieren |
 | `camera.py`, `switch.py`, `number.py`, `select.py`, `button.py`, `sensor.py` | Entitäten |
